@@ -1,4 +1,5 @@
 // vibe-island-opencode — forwards OpenCode session events to Vibe Island
+// Vibe Island: https://vibeisland.app — macOS notch-based AI session monitor
 // Supports TCP (SSH remote) and Unix socket (local), with fallback chain.
 //
 // Configuration via environment variables:

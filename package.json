@@ -1,7 +1,7 @@
 {
   "name": "vibe-island-opencode",
   "version": "1.0.0",
-  "description": "OpenCode plugin for Vibe Island — forwards session events to the notch via TCP (SSH remote) or Unix socket",
+  "description": "OpenCode plugin for Vibe Island (vibeisland.app) — forwards session events to the macOS notch app via TCP (SSH remote) or Unix socket",
   "type": "module",
   "main": "index.js",
   "files": [
@@ -22,6 +22,7 @@
     "type": "git",
     "url": "https://github.com/arkan/vibe-island-opencode.git"
   },
+  "homepage": "https://github.com/arkan/vibe-island-opencode#readme",
   "engines": {
     "node": ">=18"
   }

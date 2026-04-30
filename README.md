@@ -1,6 +1,8 @@
 # vibe-island-opencode
 
-OpenCode plugin that forwards session events to [Vibe Island](https://dl.vibeisland.app) — the notch-based AI session monitor.
+OpenCode plugin for [Vibe Island](https://vibeisland.app) — the macOS app that lives in your notch and monitors AI coding sessions in real time.
+
+> **Vibe Island** ([vibeisland.app](https://vibeisland.app)) is a native macOS app that shows your AI agent's activity directly in the notch: session status, tool calls, permissions, and more. This plugin bridges OpenCode to Vibe Island.
 
 Supports **local** (Unix socket) and **remote** (TCP via SSH reverse tunnel) connections.
 
