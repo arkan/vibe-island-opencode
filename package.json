@@ -1,0 +1,28 @@
+{
+  "name": "vibe-island-opencode",
+  "version": "1.0.0",
+  "description": "OpenCode plugin for Vibe Island — forwards session events to the notch via TCP (SSH remote) or Unix socket",
+  "type": "module",
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "install.sh"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "vibe-island",
+    "vibe-notch",
+    "ssh",
+    "remote"
+  ],
+  "author": "Florian Bertholin <florian@bertholin.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arkan/vibe-island-opencode.git"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
