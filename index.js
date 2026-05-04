@@ -121,6 +121,10 @@ export default async ({ client, serverUrl }) => {
   const serverPort = serverUrl ? parseInt(serverUrl.port) || 4096 : 4096;
   const internalFetch = client?._client?.getConfig?.()?.fetch || null;
 
+  // Track which sessions are parent (root) sessions — sub-agent sessions
+  // have p.info.parentID set and should not be forwarded to Vibe Island.
+  const parentSessionIds = new Set();
+
   function base(sessionId, extra) {
     return {
       session_id: sessionId,
@@ -131,6 +135,12 @@ export default async ({ client, serverUrl }) => {
     };
   }
 
+  /** Returns true if the event's sessionID belongs to a tracked parent session. */
+  function isParent(sessionID) {
+    if (!sessionID) return false;
+    return parentSessionIds.has(`opencode-${sessionID}`);
+  }
+
   return {
     event: async ({ event }) => {
       const t = event.type;
@@ -139,12 +149,20 @@ export default async ({ client, serverUrl }) => {
 
       // --- Session lifecycle ---
       if (t === "session.created" && p.info) {
-        mapped = base(`opencode-${p.info.id}`, {
+        const sid = `opencode-${p.info.id}`;
+        // Only parent sessions (no parentID) are relevant to Vibe Island
+        if (p.info.parentID) return;
+        parentSessionIds.add(sid);
+        mapped = base(sid, {
           hook_event_name: "SessionStart",
           cwd: p.info.directory,
         });
       } else if (t === "session.deleted" && p.info) {
-        mapped = base(`opencode-${p.info.id}`, {
+        const sid = `opencode-${p.info.id}`;
+        // Only act on tracked parent sessions
+        if (p.info.parentID) return;
+        parentSessionIds.delete(sid);
+        mapped = base(sid, {
           hook_event_name: "SessionEnd",
         });
       }
@@ -152,7 +170,8 @@ export default async ({ client, serverUrl }) => {
       else if (
         t === "message.part.updated" &&
         p.part?.type === "tool" &&
-        p.part?.sessionID
+        p.part?.sessionID &&
+        isParent(p.part.sessionID)
       ) {
         const st = p.part.state?.status;
         const toolName =
@@ -171,7 +190,7 @@ export default async ({ client, serverUrl }) => {
         }
       }
       // --- Permission request (blocking — wait for Vibe Island reply) ---
-      else if (t === "permission.asked" && p.id && p.sessionID) {
+      else if (t === "permission.asked" && p.id && p.sessionID && isParent(p.sessionID)) {
         const toolName =
           (p.permission || "").charAt(0).toUpperCase() +
           (p.permission || "").slice(1);
@@ -211,7 +230,7 @@ export default async ({ client, serverUrl }) => {
         return;
       }
       // --- Session status (idle / busy / retry) ---
-      else if (t === "session.status" && p.sessionID) {
+      else if (t === "session.status" && p.sessionID && isParent(p.sessionID)) {
         const statusType = p.status?.type;
         if (statusType === "idle") {
           mapped = base(`opencode-${p.sessionID}`, {
@@ -229,13 +248,13 @@ export default async ({ client, serverUrl }) => {
         }
       }
       // --- Session error (abort, auth, overflow) — force Stop ---
-      else if (t === "session.error" && p.sessionID) {
+      else if (t === "session.error" && p.sessionID && isParent(p.sessionID)) {
         mapped = base(`opencode-${p.sessionID}`, {
           hook_event_name: "Stop",
         });
       }
       // --- Session idle (deprecated) ---
-      else if (t === "session.idle" && p.sessionID) {
+      else if (t === "session.idle" && p.sessionID && isParent(p.sessionID)) {
         mapped = base(`opencode-${p.sessionID}`, {
           hook_event_name: "Stop",
         });
